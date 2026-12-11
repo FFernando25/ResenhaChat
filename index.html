@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResenhaChat</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#09090d;color:white;height:100vh;overflow:hidden}
+.app{display:flex;height:100vh}
+.sidebar{width:300px;background:#111116;border-right:1px solid #252530;display:flex;flex-direction:column}
+.logo{padding:25px 20px;font-size:23px;font-weight:bold;color:#a855f7}
+.logo span{color:white}
+.search{margin:0 15px 20px;padding:12px;border-radius:8px;border:1px solid #292936;background:#191920;color:white;outline:none}
+.section-title{padding:10px 20px;color:#777783;font-size:12px;text-transform:uppercase}
+.contacts{flex:1;overflow-y:auto}
+.contact{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;transition:.2s}
+.contact:hover,.contact.active{background:#24202f}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#9333ea,#4c1d95);display:grid;place-items:center;font-weight:bold;flex-shrink:0}
+.contact-info{flex:1}
+.contact-info strong{font-size:14px}
+.contact-info p{font-size:12px;color:#858591;margin-top:5px}
+.profile{padding:17px;border-top:1px solid #292936;display:flex;align-items:center;gap:12px}
+.profile-info{flex:1}
+.profile-info strong{font-size:14px}
+.profile-info p{font-size:12px;color:#888;margin-top:4px}
+.chat{flex:1;display:flex;flex-direction:column;min-width:0}
+.chat-header{height:75px;padding:15px 25px;border-bottom:1px solid #252530;display:flex;align-items:center;justify-content:space-between}
+.chat-user{display:flex;align-items:center;gap:12px}
+.chat-user p{font-size:12px;color:#888;margin-top:4px}
+.actions{display:flex;gap:10px}
+.actions button{background:#201b2b;border:1px solid #3b2852;color:#c084fc;padding:10px 14px;border-radius:8px;cursor:not-allowed;opacity:.65}
+.messages{flex:1;padding:25px;overflow-y:auto;display:flex;flex-direction:column;gap:15px}
+.message{max-width:65%;padding:13px 16px;background:#1b1b25;border-radius:12px;font-size:14px;line-height:1.5;align-self:flex-start;overflow-wrap:anywhere}
+.message.mine{align-self:flex-end;background:#6d28d9}
+.message small{display:block;font-size:10px;opacity:.65;margin-top:5px}
+.input-area{padding:18px 25px;display:flex;gap:12px;border-top:1px solid #252530}
+.input-area input{flex:1;min-width:0;background:#191920;border:1px solid #30303b;border-radius:9px;padding:14px;color:white;outline:none}
+.send{background:#9333ea;color:white;border:0;border-radius:9px;padding:0 22px;cursor:pointer}
+@media(max-width:700px){
+.sidebar{width:85px}.logo{font-size:12px;padding:20px 5px;text-align:center}
+.search,.contact-info,.section-title,.profile-info{display:none}
+.contact{justify-content:center;padding:14px 5px}.profile{justify-content:center}
+.chat-header{padding:12px}.actions button{padding:9px;font-size:11px}
+.messages{padding:15px}.message{max-width:85%}.input-area{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">Resenha<span>Chat</span></div>
+  <input class="search" id="searchInput" placeholder="Pesquisar contatos..." aria-label="Pesquisar contatos">
+  <div class="section-title">Seus contatos</div>
+  <div class="contacts" id="contacts">
+    <div class="contact active" data-name="Amigo 1" data-status="Online">
+      <div class="avatar">A</div><div class="contact-info"><strong>Amigo 1</strong><p>Online</p></div>
+    </div>
+    <div class="contact" data-name="Amigo 2" data-status="Offline">
+      <div class="avatar">B</div><div class="contact-info"><strong>Amigo 2</strong><p>Offline</p></div>
+    </div>
+    <div class="contact" data-name="Grupo da Resenha" data-status="Grupo">
+      <div class="avatar">R</div><div class="contact-info"><strong>Grupo da Resenha</strong><p>Grupo</p></div>
+    </div>
+  </div>
+  <div class="profile">
+    <div class="avatar">F</div><div class="profile-info"><strong>Meu perfil</strong><p>Minha conta</p></div>
+  </div>
+</aside>
+<main class="chat">
+  <header class="chat-header">
+    <div class="chat-user">
+      <div class="avatar" id="headerAvatar">A</div>
+      <div><strong id="headerName">Amigo 1</strong><p id="headerStatus">Online</p></div>
+    </div>
+    <div class="actions">
+      <button type="button" title="Chamada de voz (em breve)" disabled>☎</button>
+      <button type="button" title="Videochamada (em breve)" disabled>▣</button>
+    </div>
+  </header>
+  <section class="messages" id="messages" aria-live="polite">
+    <div class="message">Bem-vindo ao ResenhaChat! 👋<small>Agora</small></div>
+    <div class="message mine">Salve! 🔥<small>Agora</small></div>
+  </section>
+  <form class="input-area" id="messageForm">
+    <input id="messageInput" placeholder="Mande uma mensagem..." autocomplete="off" aria-label="Mensagem">
+    <button class="send" type="submit">Enviar</button>
+  </form>
+</main>
+</div>
+<script>
+const contacts=[...document.querySelectorAll(".contact")];
+const headerName=document.getElementById("headerName");
+const headerAvatar=document.getElementById("headerAvatar");
+const headerStatus=document.getElementById("headerStatus");
+const messages=document.getElementById("messages");
+const form=document.getElementById("messageForm");
+const input=document.getElementById("messageInput");
+
+contacts.forEach(contact=>{
+  contact.addEventListener("click",()=>{
+    contacts.forEach(item=>item.classList.remove("active"));
+    contact.classList.add("active");
+    headerName.textContent=contact.dataset.name;
+    headerAvatar.textContent=contact.querySelector(".avatar").textContent;
+    headerStatus.textContent=contact.dataset.status;
+    messages.replaceChildren();
+    const notice=document.createElement("div");
+    notice.className="message";
+    notice.textContent="Você abriu a conversa com "+contact.dataset.name+".";
+    const time=document.createElement("small");
+    time.textContent="Agora";
+    notice.appendChild(time);
+    messages.appendChild(notice);
+  });
+});
+
+form.addEventListener("submit",event=>{
+  event.preventDefault();
+  const text=input.value.trim();
+  if(!text)return;
+  const message=document.createElement("div");
+  message.className="message mine";
+  const content=document.createElement("span");
+  content.textContent=text;
+  const time=document.createElement("small");
+  time.textContent="Agora";
+  message.append(content,time);
+  messages.appendChild(message);
+  input.value="";
+  messages.scrollTop=messages.scrollHeight;
+});
+
+document.getElementById("searchInput").addEventListener("input",event=>{
+  const term=event.target.value.toLocaleLowerCase("pt-BR");
+  contacts.forEach(contact=>{
+    contact.style.display=contact.dataset.name.toLocaleLowerCase("pt-BR").includes(term)?"flex":"none";
+  });
+});
+</script>
+</body>
+</html>
